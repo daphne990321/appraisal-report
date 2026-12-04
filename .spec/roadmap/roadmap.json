@@ -105,122 +105,158 @@
           "id": "accounts-domain.q-multi-office-person",
           "title": "同一個人可否在兩個事務所各有成員",
           "status": "open",
-          "updated": "2026-11-07",
+          "updated": "2026-12-05",
           "summary": "steering 規定一位使用者只屬於一個事務所；同一個 email 能不能在兩所各有一個成員",
-          "detail": "舊版 members.user_id 是 PK，所以一個登入帳號只有一個事務所（supabase/001）。選項：A 身分（提供者 + subject）全站唯一，一人一所，要換所就要新帳號；B 允許同 email 在兩所各建一個成員（兩份獨立帳號與密碼）；C 一個人多個成員並在登入後選事務所（和 steering 衝突，需改 steering）。\n取捨：顧問估價師常跨所工作，但 B、C 會讓 email 連結身分與 session 變複雜。"
+          "detail": "舊版 members.user_id 是 PK，所以一個登入帳號只有一個事務所（supabase/001）。選項：A 身分（提供者 + subject）全站唯一，一人一所，要換所就要新帳號；B 允許同 email 在兩所各建一個成員（兩份獨立帳號與密碼）；C 一個人多個成員並在登入後選事務所（和 steering 衝突，需改 steering）。\n取捨：顧問估價師常跨所工作，但 B、C 會讓 email 連結身分與 session 變複雜。",
+          "notes": [
+            "2026-12-05 建構師決定（暫定，可在與 Jason 討論時調整）：A 一人一所（steering 已規定）；顧問估價師換所用另一個 email。"
+          ]
         },
         {
           "id": "accounts-domain.q-system-admin-bootstrap",
           "title": "誰建立事務所與第一位估價師",
           "status": "open",
-          "updated": "2026-11-07",
+          "updated": "2026-12-05",
           "summary": "沒有公開註冊時，新事務所與第一位成員怎麼建立，系統管理員是什麼",
-          "detail": "舊版是管理者在 Supabase 後台手動建帳號再執行 supabase/002_first_office.sql。steering 提到「估價師或系統管理員邀請」，但沒定義系統管理員。選項：A 環境變數 SYSTEM_ADMIN_EMAILS 列出管理員；B 容器內的 CLI 指令（compose run app ... create-office）；C members 上的旗標加管理畫面。\n取捨：A、B 最簡單且不用新畫面；C 方便但要多一組權限與測試。"
+          "detail": "舊版是管理者在 Supabase 後台手動建帳號再執行 supabase/002_first_office.sql。steering 提到「估價師或系統管理員邀請」，但沒定義系統管理員。選項：A 環境變數 SYSTEM_ADMIN_EMAILS 列出管理員；B 容器內的 CLI 指令（compose run app ... create-office）；C members 上的旗標加管理畫面。\n取捨：A、B 最簡單且不用新畫面；C 方便但要多一組權限與測試。",
+          "notes": [
+            "2026-12-05 建構師決定（暫定，可在與 Jason 討論時調整）：A＋B：SYSTEM_ADMIN_EMAILS 環境變數＋容器內 create-office CLI，不做管理畫面。"
+          ]
         },
         {
           "id": "accounts-domain.q-invitation-rules",
           "title": "邀請流程的規則",
           "status": "open",
-          "updated": "2026-11-07",
+          "updated": "2026-12-05",
           "summary": "邀請的有效期限、可邀請的身分、重複邀請與接受方式",
-          "detail": "需決定：誰能邀請哪種身分（估價師邀請全部？manager 能邀請嗎？）；邀請連結有效幾天、能否重寄與撤銷；受邀者用本系統密碼、還是用 Google / Entra / Meta 接受；已存在的身分被邀請到另一所時怎麼處理（見 multi-office-person）。\n取捨：嚴格（短期限、單次使用）較安全，但小事務所的行政成本較高。"
+          "detail": "需決定：誰能邀請哪種身分（估價師邀請全部？manager 能邀請嗎？）；邀請連結有效幾天、能否重寄與撤銷；受邀者用本系統密碼、還是用 Google / Entra / Meta 接受；已存在的身分被邀請到另一所時怎麼處理（見 multi-office-person）。\n取捨：嚴格（短期限、單次使用）較安全，但小事務所的行政成本較高。",
+          "notes": [
+            "2026-12-05 暫定（待 Jason 與使用者討論，見 線上服務開發/討論_帳號與資料模型_給Jason與使用者.md）：appraiser 與 manager 可邀請，只有 appraiser 能邀請 appraiser；連結 7 天、單次使用、可重寄與撤銷；可用本系統帳號或外部提供者接受，email 必須與邀請相同。"
+          ]
         },
         {
           "id": "accounts-domain.q-deactivate-effects",
           "title": "停用成員後的連帶處理",
           "status": "open",
-          "updated": "2026-11-07",
+          "updated": "2026-12-05",
           "summary": "成員被停用時，session、MCP token、AI 憑證與他負責的案件怎麼辦",
-          "detail": "舊版 members.active 只影響「不能被指派新工作」，舊案件仍顯示名字（supabase/006）。選項：A 只擋指派與登入，既有 session 到期自然失效；B 立即撤銷全部 session 與 OAuth token；C 在 B 之外把他負責的未簽名案件標記為未指派。\n取捨：安全（離職立刻失效）對 案件流程不中斷。"
+          "detail": "舊版 members.active 只影響「不能被指派新工作」，舊案件仍顯示名字（supabase/006）。選項：A 只擋指派與登入，既有 session 到期自然失效；B 立即撤銷全部 session 與 OAuth token；C 在 B 之外把他負責的未簽名案件標記為未指派。\n取捨：安全（離職立刻失效）對 案件流程不中斷。",
+          "notes": [
+            "2026-12-05 暫定（待 Jason 與使用者討論，見 線上服務開發/討論_帳號與資料模型_給Jason與使用者.md）：B＋提醒：立即撤銷全部 session 與 OAuth token；未簽名案件保留負責人，標示「負責人已停用」提醒改派（不自動清空）。"
+          ]
         },
         {
           "id": "accounts-domain.q-model-key-and-deletion",
           "title": "估價模型的識別與刪除",
           "status": "open",
-          "updated": "2026-11-07",
+          "updated": "2026-12-05",
           "summary": "案件文件以 modelId（如 m1）指向模型；新版模型用什麼識別、能不能刪除",
-          "detail": "舊版 models.model_key 是文字代號，案件存 modelId；刪除模型後 validate 只出提醒並改用第一個模型（core/model.js validate、findModel）。選項：A 保留文字代號，唯一約束 (office_id, key)，允許刪除；B 改 UUID 並在升級函式轉換案件的 modelId；C 不允許刪除，只能停用（已簽名案件有快照，但未簽名案件會失去模型）。\n取捨：保持與舊資料相容 對 避免孤兒參照。"
+          "detail": "舊版 models.model_key 是文字代號，案件存 modelId；刪除模型後 validate 只出提醒並改用第一個模型（core/model.js validate、findModel）。選項：A 保留文字代號，唯一約束 (office_id, key)，允許刪除；B 改 UUID 並在升級函式轉換案件的 modelId；C 不允許刪除，只能停用（已簽名案件有快照，但未簽名案件會失去模型）。\n取捨：保持與舊資料相容 對 避免孤兒參照。",
+          "notes": [
+            "2026-12-05 建構師決定（暫定，可在與 Jason 討論時調整）：A 保留文字代號，唯一 (office_id, key)；仍有未簽名案件引用的模型拒絕刪除。"
+          ]
         },
         {
           "id": "accounts-domain.q-builtin-model-seeding",
           "title": "新事務所的內建模型怎麼來",
           "status": "open",
-          "updated": "2026-11-07",
+          "updated": "2026-12-05",
           "summary": "新建事務所時，內建模型是複製一份進該所，還是以參照方式提供",
-          "detail": "steering：系統內建模型可作為起點。舊版 fresh() 建 m1「本所標準模型」與 m2「抵押貸款保守模型」並複製到每所。選項：A 建所時複製 m1、m2 到 models 表（各所可自由修改）；B 內建模型存在程式碼中，事務所選用後才複製；C 內建模型永遠唯讀，要改就「另存新模型」。\n取捨：A 最像舊版；B、C 讓內建模型升級時較容易推送給各所。"
+          "detail": "steering：系統內建模型可作為起點。舊版 fresh() 建 m1「本所標準模型」與 m2「抵押貸款保守模型」並複製到每所。選項：A 建所時複製 m1、m2 到 models 表（各所可自由修改）；B 內建模型存在程式碼中，事務所選用後才複製；C 內建模型永遠唯讀，要改就「另存新模型」。\n取捨：A 最像舊版；B、C 讓內建模型升級時較容易推送給各所。",
+          "notes": [
+            "2026-12-05 建構師決定（暫定，可在與 Jason 討論時調整）：A 建所時複製 m1、m2（與舊版及 golden 一致）。"
+          ]
         },
         {
           "id": "accounts-domain.q-session-and-password-policy",
           "title": "session 期限與密碼規則",
           "status": "open",
-          "updated": "2026-11-07",
+          "updated": "2026-12-05",
           "summary": "session 閒置與絕對期限、密碼長度規則、登入失敗限制",
-          "detail": "舊版只記住 email（localStorage），session 交給 Supabase。新版需決定：閒置幾分鐘登出、絕對期限幾天、是否有「記住我」、密碼最短長度與是否檢查常見密碼、連續失敗幾次後延遲或鎖定。\n取捨：估價報告含客戶資料，偏嚴；但現勘時手機常切換，過短會一直重新登入。"
+          "detail": "舊版只記住 email（localStorage），session 交給 Supabase。新版需決定：閒置幾分鐘登出、絕對期限幾天、是否有「記住我」、密碼最短長度與是否檢查常見密碼、連續失敗幾次後延遲或鎖定。\n取捨：估價報告含客戶資料，偏嚴；但現勘時手機常切換，過短會一直重新登入。",
+          "notes": [
+            "2026-12-05 暫定（待 Jason 與使用者討論，見 線上服務開發/討論_帳號與資料模型_給Jason與使用者.md）：閒置 8 小時、絕對 14 天；密碼至少 10 字並檢查常見密碼；連續失敗 5 次延遲 15 分鐘。"
+          ]
         },
         {
           "id": "accounts-domain.q-own-cases-storage",
           "title": "本所案例是否獨立成資料表",
           "status": "open",
-          "updated": "2026-11-07",
+          "updated": "2026-12-05",
           "summary": "舊版 office_settings.data 裡的 own 與 imported 是無上限的陣列，整塊一起存",
           "detail": "舊版 office_settings.data = {own, imported, hideBuiltin}，任何一筆改動都是整塊覆寫，兩人同時改只能整塊衝突（core/cloud.js cloudSettingsConflict）。選項：A 沿用 JSONB 一塊加版本號（簡單，衝突粒度粗）；B own 拆成 office_comparables 資料表（每筆有 id、版本、可逐筆編輯）；C own 拆表、imported 另由 lvr-sync 的手動匯入決定。\n取捨：簡單 對 逐筆編輯與衝突粒度。與 lvr-sync 的 manual-import-storage 相關。",
           "notes": [
-            "2026-11-12 估價師訪談：每個事務所的估價方法不同，要能上傳自己的歷史案例，讓 AI 學出該所的方法。這一題的答案會影響 office-case-library 與 office-ai-calibration，偏向 B（逐筆的資料表）。"
+            "2026-11-12 估價師訪談：每個事務所的估價方法不同，要能上傳自己的歷史案例，讓 AI 學出該所的方法。這一題的答案會影響 office-case-library 與 office-ai-calibration，偏向 B（逐筆的資料表）。",
+            "2026-12-05 建構師決定（暫定，可在與 Jason 討論時調整）：B 拆成 office_comparables 逐筆資料表；imported 依 lvr-sync 決定。"
           ]
         },
         {
           "id": "accounts-domain.q-forwarded-headers-trust",
           "title": "app 如何知道對外是 https",
           "status": "open",
-          "updated": "2026-11-07",
+          "updated": "2026-12-05",
           "summary": "OAuth redirect URI、Secure cookie、MCP 的 metadata 網址都要正確的 scheme 與 host",
           "detail": "選項：A 以 .env 的 PUBLIC_BASE_URL 組出所有對外網址，完全不信任請求標頭；B 信任代理送的 X-Forwarded-Proto / Host（uvicorn --proxy-headers 與 forwarded-allow-ips 限於 local-bridge 網段）；C 兩者並用，不一致時啟動失敗。\n取捨：A 最不易出錯，但開發環境要另外設值；B 方便但標頭被偽造風險取決於網路隔離。steering 的環境變數表已有 PUBLIC_BASE_URL。",
           "notes": [
-            "目前 uvicorn 信任 forwarded headers（FORWARDED_ALLOW_IPS 預設 *），實測 /legacy 的導向網址是 https。要不要改用 PUBLIC_BASE_URL 跟 OAuth redirect URI 一起決定，移到 accounts-domain。"
+            "目前 uvicorn 信任 forwarded headers（FORWARDED_ALLOW_IPS 預設 *），實測 /legacy 的導向網址是 https。要不要改用 PUBLIC_BASE_URL 跟 OAuth redirect URI 一起決定，移到 accounts-domain。",
+            "2026-12-05 建構師決定（暫定，可在與 Jason 討論時調整）：A 以 PUBLIC_BASE_URL 組出所有對外網址，不信任請求標頭。"
           ]
         },
         {
           "id": "accounts-domain.q-backup-strategy",
           "title": "資料庫備份",
           "status": "open",
-          "updated": "2026-11-07",
+          "updated": "2026-12-05",
           "summary": "正式 stack 的 postgres 資料在 volume；路線圖沒有備份節點",
           "detail": "選項：A 排程容器每日 pg_dump 到 主機的備份資料夾（已存在的備份資料夾）並保留 N 天；B 把 volume 快照交給主機的既有備份機制；C 暫時不做（風險：遷移後這是唯一資料來源）。需要決定保留天數、還原演練與加密。\n取捨：簡單 對 資料安全。遷移後舊 Supabase 資料不再更新，備份就變成必要。",
           "notes": [
-            "部署時新資料庫還沒有使用者資料（舊版仍用 Supabase）。第一個寫入正式資料的是 accounts-domain，移到那裡，在它上線前決定。"
+            "部署時新資料庫還沒有使用者資料（舊版仍用 Supabase）。第一個寫入正式資料的是 accounts-domain，移到那裡，在它上線前決定。",
+            "2026-12-05 建構師決定（暫定，可在與 Jason 討論時調整）：A 每日 pg_dump 到主機備份資料夾，保留 30 天，每季還原演練；加密方式待部署時定。"
           ]
         },
         {
           "id": "accounts-domain.q-signup-abuse",
           "title": "自行註冊怎麼防濫用",
           "status": "open",
-          "updated": "2026-11-12",
+          "updated": "2026-12-05",
           "summary": "開放註冊後，任何人都能建帳號與事務所",
-          "detail": "選項：A 只要 email 驗證；B 加人機驗證（例如 Cloudflare Turnstile）與每個 IP 的註冊速率限制；C 註冊後先進待審核狀態，由系統管理員開通。取捨：A 最順但擋不住大量假帳號；C 最安全但使用者要等。AI 與實價登錄查詢會產生成本，濫用帳號的代價比一般網站高。"
+          "detail": "選項：A 只要 email 驗證；B 加人機驗證（例如 Cloudflare Turnstile）與每個 IP 的註冊速率限制；C 註冊後先進待審核狀態，由系統管理員開通。取捨：A 最順但擋不住大量假帳號；C 最安全但使用者要等。AI 與實價登錄查詢會產生成本，濫用帳號的代價比一般網站高。",
+          "notes": [
+            "2026-12-05 暫定（待 Jason 與使用者討論，見 線上服務開發/討論_帳號與資料模型_給Jason與使用者.md）：B：email 驗證＋人機驗證＋每個 IP 註冊速率限制。"
+          ]
         },
         {
           "id": "accounts-domain.q-appraiser-license",
           "title": "個人版要不要驗證估價師資格",
           "status": "open",
-          "updated": "2026-11-12",
+          "updated": "2026-12-05",
           "summary": "個人版註冊者的身分直接是估價師，可以簽名",
-          "detail": "選項：A 不驗證，簽名的法律責任在使用者；B 註冊時填估價師證書字號，簽名前要先通過人工或資料比對；C 未驗證前不能簽名，其他功能可用。取捨：A 最簡單；C 兼顧試用與簽名責任。"
+          "detail": "選項：A 不驗證，簽名的法律責任在使用者；B 註冊時填估價師證書字號，簽名前要先通過人工或資料比對；C 未驗證前不能簽名，其他功能可用。取捨：A 最簡單；C 兼顧試用與簽名責任。",
+          "notes": [
+            "2026-12-05 暫定（待 Jason 與使用者討論，見 線上服務開發/討論_帳號與資料模型_給Jason與使用者.md）：C：註冊填證書字號，其他功能可用；系統管理員人工核對前不能簽名。"
+          ]
         },
         {
           "id": "accounts-domain.q-edition-upgrade",
           "title": "個人版怎麼升級成企業版",
           "status": "open",
-          "updated": "2026-11-12",
+          "updated": "2026-12-05",
           "summary": "個人版事務所只有一人；升級後要能邀請成員、上傳歷史案例",
-          "detail": "選項：A 系統管理員手動切換事務所的版本；B 使用者自己在設定中申請，付款後自動切換（要先有計費）；C 個人版的人被邀請加入企業版事務所時，原本的個人版案件怎麼辦也要一起決定（搬過去、保留、或封存）。"
+          "detail": "選項：A 系統管理員手動切換事務所的版本；B 使用者自己在設定中申請，付款後自動切換（要先有計費）；C 個人版的人被邀請加入企業版事務所時，原本的個人版案件怎麼辦也要一起決定（搬過去、保留、或封存）。",
+          "notes": [
+            "2026-12-05 使用者尚未決定（還在想個人版與企業版的差別）。不阻擋 accounts-domain：offices 只需 edition 欄位，升級流程之後再做。"
+          ]
         },
         {
           "id": "accounts-domain.q-nas-login",
           "title": "能不能用事務所 NAS 的帳號登入",
           "status": "open",
-          "updated": "2026-11-13",
+          "updated": "2026-12-05",
           "summary": "訪談：事務所資料放 NAS、用 NAS 權限系統，希望沿用 NAS 帳號",
-          "detail": "選項：A 接 NAS 的 LDAP（Synology、QNAP 等多數支援）當成一個登入提供者；B 只用系統自己的帳號與 Google／Microsoft；C 先 B，企業版再加 A。\n要先知道：事務所 NAS 的品牌與型號、是否開了 LDAP、伺服器能否連到 NAS。\n取捨：沿用既有帳號（少記一組密碼）對 多一個提供者與網路依賴。提供者核心不含 if provider，所以 A 是加一個提供者檔案。"
+          "detail": "選項：A 接 NAS 的 LDAP（Synology、QNAP 等多數支援）當成一個登入提供者；B 只用系統自己的帳號與 Google／Microsoft；C 先 B，企業版再加 A。\n要先知道：事務所 NAS 的品牌與型號、是否開了 LDAP、伺服器能否連到 NAS。\n取捨：沿用既有帳號（少記一組密碼）對 多一個提供者與網路依賴。提供者核心不含 if provider，所以 A 是加一個提供者檔案。",
+          "notes": [
+            "2026-12-05 先不做（C 的前半），待訪談知道 NAS 品牌與是否開 LDAP；提供者介面已預留。"
+          ]
         }
       ]
     },
@@ -331,9 +367,12 @@
           "id": "accounts-domain.q-model-settings-permissions",
           "title": "誰可以改估價模型與事務所設定",
           "status": "open",
-          "updated": "2026-11-07",
+          "updated": "2026-12-05",
           "summary": "product.md 沒定義模型與設定的編輯權限，舊版也沒有限制",
-          "detail": "舊版 RLS 讓事務所任何成員（含 manager、assistant）可新增、修改、刪除 models 與 office_settings（supabase/001 policies），界面也沒鎖。選項：A 只有 appraiser；B appraiser 與 manager；C 全員可改但每次寫稽核。\n取捨：模型決定報告數字與法定門檻，權限太寬有風險；太窄則助理無法調整本所案例。這是產品規則，需使用者決定後寫進 product.md。"
+          "detail": "舊版 RLS 讓事務所任何成員（含 manager、assistant）可新增、修改、刪除 models 與 office_settings（supabase/001 policies），界面也沒鎖。選項：A 只有 appraiser；B appraiser 與 manager；C 全員可改但每次寫稽核。\n取捨：模型決定報告數字與法定門檻，權限太寬有風險；太窄則助理無法調整本所案例。這是產品規則，需使用者決定後寫進 product.md。",
+          "notes": [
+            "2026-12-05 暫定（待 Jason 與使用者討論，見 線上服務開發/討論_帳號與資料模型_給Jason與使用者.md）：C 全員可改，每次修改寫稽核；門檻只能比法規嚴（後端強制）、簽名凍結模型兩道保護不變。"
+          ]
         }
       ]
     },
