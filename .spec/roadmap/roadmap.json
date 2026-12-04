@@ -126,23 +126,25 @@
         {
           "id": "accounts-domain.q-invitation-rules",
           "title": "邀請流程的規則",
-          "status": "open",
+          "status": "decided",
           "updated": "2026-12-05",
           "summary": "邀請的有效期限、可邀請的身分、重複邀請與接受方式",
           "detail": "需決定：誰能邀請哪種身分（估價師邀請全部？manager 能邀請嗎？）；邀請連結有效幾天、能否重寄與撤銷；受邀者用本系統密碼、還是用 Google / Entra / Meta 接受；已存在的身分被邀請到另一所時怎麼處理（見 multi-office-person）。\n取捨：嚴格（短期限、單次使用）較安全，但小事務所的行政成本較高。",
           "notes": [
-            "2026-12-05 暫定（待 Jason 與使用者討論，見 線上服務開發/討論_帳號與資料模型_給Jason與使用者.md）：appraiser 與 manager 可邀請，只有 appraiser 能邀請 appraiser；連結 7 天、單次使用、可重寄與撤銷；可用本系統帳號或外部提供者接受，email 必須與邀請相同。"
+            "2026-12-05 暫定（待 Jason 與使用者討論，見 線上服務開發/討論_帳號與資料模型_給Jason與使用者.md）：appraiser 與 manager 可邀請，只有 appraiser 能邀請 appraiser；連結 7 天、單次使用、可重寄與撤銷；可用本系統帳號或外部提供者接受，email 必須與邀請相同。",
+            "2026-12-05 定案：Daphne 與 Jason 確認上一條暫定選擇，寫進 steering（product.md 身分規則；註冊防濫用寫進 tech.md）。"
           ]
         },
         {
           "id": "accounts-domain.q-deactivate-effects",
           "title": "停用成員後的連帶處理",
-          "status": "open",
+          "status": "decided",
           "updated": "2026-12-05",
           "summary": "成員被停用時，session、MCP token、AI 憑證與他負責的案件怎麼辦",
           "detail": "舊版 members.active 只影響「不能被指派新工作」，舊案件仍顯示名字（supabase/006）。選項：A 只擋指派與登入，既有 session 到期自然失效；B 立即撤銷全部 session 與 OAuth token；C 在 B 之外把他負責的未簽名案件標記為未指派。\n取捨：安全（離職立刻失效）對 案件流程不中斷。",
           "notes": [
-            "2026-12-05 暫定（待 Jason 與使用者討論，見 線上服務開發/討論_帳號與資料模型_給Jason與使用者.md）：B＋提醒：立即撤銷全部 session 與 OAuth token；未簽名案件保留負責人，標示「負責人已停用」提醒改派（不自動清空）。"
+            "2026-12-05 暫定（待 Jason 與使用者討論，見 線上服務開發/討論_帳號與資料模型_給Jason與使用者.md）：B＋提醒：立即撤銷全部 session 與 OAuth token；未簽名案件保留負責人，標示「負責人已停用」提醒改派（不自動清空）。",
+            "2026-12-05 定案：Daphne 與 Jason 確認上一條暫定選擇，寫進 steering（product.md 身分規則；註冊防濫用寫進 tech.md）。"
           ]
         },
         {
@@ -217,23 +219,25 @@
         {
           "id": "accounts-domain.q-signup-abuse",
           "title": "自行註冊怎麼防濫用",
-          "status": "open",
+          "status": "decided",
           "updated": "2026-12-05",
           "summary": "開放註冊後，任何人都能建帳號與事務所",
           "detail": "選項：A 只要 email 驗證；B 加人機驗證（例如 Cloudflare Turnstile）與每個 IP 的註冊速率限制；C 註冊後先進待審核狀態，由系統管理員開通。取捨：A 最順但擋不住大量假帳號；C 最安全但使用者要等。AI 與實價登錄查詢會產生成本，濫用帳號的代價比一般網站高。",
           "notes": [
-            "2026-12-05 暫定（待 Jason 與使用者討論，見 線上服務開發/討論_帳號與資料模型_給Jason與使用者.md）：B：email 驗證＋人機驗證＋每個 IP 註冊速率限制。"
+            "2026-12-05 暫定（待 Jason 與使用者討論，見 線上服務開發/討論_帳號與資料模型_給Jason與使用者.md）：B：email 驗證＋人機驗證＋每個 IP 註冊速率限制。",
+            "2026-12-05 定案：Daphne 與 Jason 確認上一條暫定選擇，寫進 steering（product.md 身分規則；註冊防濫用寫進 tech.md）。"
           ]
         },
         {
           "id": "accounts-domain.q-appraiser-license",
           "title": "個人版要不要驗證估價師資格",
-          "status": "open",
+          "status": "decided",
           "updated": "2026-12-05",
           "summary": "個人版註冊者的身分直接是估價師，可以簽名",
           "detail": "選項：A 不驗證，簽名的法律責任在使用者；B 註冊時填估價師證書字號，簽名前要先通過人工或資料比對；C 未驗證前不能簽名，其他功能可用。取捨：A 最簡單；C 兼顧試用與簽名責任。",
           "notes": [
-            "2026-12-05 暫定（待 Jason 與使用者討論，見 線上服務開發/討論_帳號與資料模型_給Jason與使用者.md）：C：註冊填證書字號，其他功能可用；系統管理員人工核對前不能簽名。"
+            "2026-12-05 暫定（待 Jason 與使用者討論，見 線上服務開發/討論_帳號與資料模型_給Jason與使用者.md）：C：註冊填證書字號，其他功能可用；系統管理員人工核對前不能簽名。",
+            "2026-12-05 定案：Daphne 與 Jason 確認上一條暫定選擇，寫進 steering（product.md 身分規則；註冊防濫用寫進 tech.md）。"
           ]
         },
         {
@@ -366,12 +370,13 @@
         {
           "id": "accounts-domain.q-model-settings-permissions",
           "title": "誰可以改估價模型與事務所設定",
-          "status": "open",
+          "status": "decided",
           "updated": "2026-12-05",
           "summary": "product.md 沒定義模型與設定的編輯權限，舊版也沒有限制",
           "detail": "舊版 RLS 讓事務所任何成員（含 manager、assistant）可新增、修改、刪除 models 與 office_settings（supabase/001 policies），界面也沒鎖。選項：A 只有 appraiser；B appraiser 與 manager；C 全員可改但每次寫稽核。\n取捨：模型決定報告數字與法定門檻，權限太寬有風險；太窄則助理無法調整本所案例。這是產品規則，需使用者決定後寫進 product.md。",
           "notes": [
-            "2026-12-05 暫定（待 Jason 與使用者討論，見 線上服務開發/討論_帳號與資料模型_給Jason與使用者.md）：C 全員可改，每次修改寫稽核；門檻只能比法規嚴（後端強制）、簽名凍結模型兩道保護不變。"
+            "2026-12-05 暫定（待 Jason 與使用者討論，見 線上服務開發/討論_帳號與資料模型_給Jason與使用者.md）：C 全員可改，每次修改寫稽核；門檻只能比法規嚴（後端強制）、簽名凍結模型兩道保護不變。",
+            "2026-12-05 定案：Daphne 與 Jason 確認上一條暫定選擇，寫進 steering（product.md 身分規則；註冊防濫用寫進 tech.md）。"
           ]
         }
       ]
