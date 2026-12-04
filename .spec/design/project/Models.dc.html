@@ -36,7 +36,7 @@ a{color:#2747A0}a:hover{color:#1E3A85}
         <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
           <h1 style="margin: 0; font-size: 28px">估價模型</h1>
           <label for="model" style="position: absolute; left: -9999px">選擇模型</label>
-          <select id="model" style="height: 40px; padding: 0 10px; border: 1px solid #D9DDE4; border-radius: 8px; font: 500 15px 'Noto Sans TC', sans-serif; background: #FFFFFF"><option>本所標準模型</option><option>抵押權設定（銀行）</option></select>
+          <select id="model" style="height: 40px; padding: 0 10px; border: 1px solid #D9DDE4; border-radius: 8px; font: 500 15px 'Noto Sans TC', sans-serif; background: #FFFFFF"><option>本所標準模型</option><option>抵押貸款保守模型</option></select>
         </div>
         <p style="margin: 0; font-size: 14px; color: #5C6475">本所一般案件使用。案件簽名時會把當時的模型一起保存，之後修改不影響已簽名的案件。</p>
       </div>
@@ -55,6 +55,27 @@ a{color:#2747A0}a:hover{color:#1E3A85}
 
       <section style="flex: 999 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
         <sc-if value="{{isWeights}}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; flex-direction: column; gap: 16px">
+          <div style="background: #FFFFFF; border: 1px solid #D9DDE4; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+            <h2 style="margin: 0; font-size: 18px">依標的類型的方法權重（%）</h2>
+            <p style="margin: 0; font-size: 14px; color: #5C6475">有設定的類型優先用這裡；區分所有建物沒有設定，改用下方「依估價目的」的權重。</p>
+            <div style="overflow-x: auto">
+              <table style="width: 100%; min-width: 620px; border-collapse: collapse; font-size: 15px">
+                <thead><tr style="text-align: left; color: #5C6475; font-size: 13px"><th style="padding: 10px 12px; font-weight: 500">標的類型</th><th style="padding: 10px 12px; font-weight: 500; text-align: right">比較法</th><th style="padding: 10px 12px; font-weight: 500; text-align: right">收益法</th><th style="padding: 10px 12px; font-weight: 500; text-align: right">成本法</th><th style="padding: 10px 12px; font-weight: 500; text-align: right">土地開發分析</th></tr></thead>
+                <tbody>
+                  <sc-for list="{{kinds}}" as="r" hint-placeholder-count="7">
+                    <tr style="border-top: 1px solid #D9DDE4">
+                      <td style="padding: 10px 12px">{{r.name}}</td>
+                      <td style="padding: 10px 12px; text-align: right; font-family: 'IBM Plex Mono', monospace; color: {{r.ink}}">{{r.c}}</td>
+                      <td style="padding: 10px 12px; text-align: right; font-family: 'IBM Plex Mono', monospace; color: {{r.ink}}">{{r.i}}</td>
+                      <td style="padding: 10px 12px; text-align: right; font-family: 'IBM Plex Mono', monospace; color: {{r.ink}}">{{r.k}}</td>
+                      <td style="padding: 10px 12px; text-align: right; font-family: 'IBM Plex Mono', monospace; color: {{r.ink}}">{{r.l}}</td>
+                    </tr>
+                  </sc-for>
+                </tbody>
+              </table>
+            </div>
+          </div>
           <div style="background: #FFFFFF; border: 1px solid #D9DDE4; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
             <h2 style="margin: 0; font-size: 18px">依估價目的的方法權重（%）</h2>
             <p style="margin: 0; font-size: 14px; color: #5C6475">新案件預設用這裡的權重；估價師在案件中仍可調整並寫理由。</p>
@@ -76,6 +97,7 @@ a{color:#2747A0}a:hover{color:#1E3A85}
               </table>
             </div>
           </div>
+          </div>
         </sc-if>
 
         <sc-if value="{{isCheck}}" hint-placeholder-val="{{ false }}">
@@ -92,8 +114,109 @@ a{color:#2747A0}a:hover{color:#1E3A85}
           </div>
         </sc-if>
 
-        <sc-if value="{{isOther}}" hint-placeholder-val="{{ false }}">
-          <div style="background: #FFFFFF; border: 1px dashed #D9DDE4; border-radius: 12px; padding: 40px 20px; text-align: center; color: #5C6475; font-size: 15px">「{{current}}」的畫面沿用舊版欄位，第三輪再畫。</div>
+        <sc-if value="{{isCompare}}" hint-placeholder-val="{{ false }}">
+          <div style="background: #FFFFFF; border: 1px solid #D9DDE4; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+            <h2 style="margin: 0; font-size: 18px">兩個模型哪裡不同</h2>
+            <p style="margin: 0; font-size: 14px; color: #5C6475">只列出數值不同的項目。改模型前先看這裡，避免改了一個忘了另一個。</p>
+            <div style="overflow-x: auto">
+              <table style="width: 100%; min-width: 560px; border-collapse: collapse; font-size: 15px">
+                <thead><tr style="text-align: left; color: #5C6475; font-size: 13px"><th style="padding: 10px 12px; font-weight: 500">項目</th><th style="padding: 10px 12px; font-weight: 500; text-align: right">本所標準模型</th><th style="padding: 10px 12px; font-weight: 500; text-align: right">抵押貸款保守模型</th></tr></thead>
+                <tbody>
+                  <sc-for list="{{diffs}}" as="d" hint-placeholder-count="9">
+                    <tr style="border-top: 1px solid #D9DDE4">
+                      <td style="padding: 10px 12px">{{d.label}}<span style="display: block; font-size: 13px; color: #5C6475">{{d.where}}</span></td>
+                      <td style="padding: 10px 12px; text-align: right; font-family: 'IBM Plex Mono', monospace">{{d.a}}</td>
+                      <td style="padding: 10px 12px; text-align: right; font-family: 'IBM Plex Mono', monospace; background: #FDF0D8">{{d.b}}</td>
+                    </tr>
+                  </sc-for>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{isParams}}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 16px">
+            <sc-for list="{{groups}}" as="g" hint-placeholder-count="2">
+              <div style="background: #FFFFFF; border: 1px solid #D9DDE4; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 4px">
+                <h2 style="margin: 0; font-size: 18px">{{g.title}}</h2>
+                <p style="margin: 0 0 8px; font-size: 14px; color: #5C6475; line-height: 1.7">{{g.note}}</p>
+                <sc-for list="{{g.flags}}" as="f" hint-placeholder-count="0">
+                  <label style="display: flex; gap: 10px; align-items: center; min-height: 44px; font-size: 15px; border-top: 1px solid #D9DDE4"><span style="width: 20px; height: 20px; border-radius: 5px; border: 1.5px solid {{f.edge}}; background: {{f.bg}}; color: #FFFFFF; font-size: 14px; display: inline-flex; align-items: center; justify-content: center" aria-hidden="true">{{f.mark}}</span>{{f.label}}</label>
+                </sc-for>
+                <sc-for list="{{g.rows}}" as="r" hint-placeholder-count="4">
+                  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid #D9DDE4">
+                    <label for="{{r.id}}" style="flex: 1 1 300px; font-size: 15px">{{r.label}}<span style="display: block; font-size: 13px; color: #5C6475">{{r.hint}}</span></label>
+                    <input id="{{r.id}}" type="text" value="{{r.v}}" style="width: 88px; height: 40px; padding: 0 10px; border: 1px solid #D9DDE4; border-radius: 8px; font: 16px 'IBM Plex Mono', monospace; text-align: right">
+                    <span style="width: 64px; font-size: 14px">{{r.unit}}</span>
+                  </div>
+                </sc-for>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{isAdjust}}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 16px">
+            <div style="background: #FFFFFF; border: 1px solid #D9DDE4; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+              <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px">
+                <h2 style="margin: 0; font-size: 18px">因素細項</h2>
+                <div style="display: flex; gap: 6px; flex-wrap: wrap" role="tablist" aria-label="細項組">
+                  <sc-for list="{{sets}}" as="t" hint-placeholder-count="3">
+                    <button type="button" role="tab" onClick="{{t.pick}}" style="height: 36px; padding: 0 12px; border-radius: 18px; border: 1px solid {{t.edge}}; background: {{t.bg}}; color: {{t.ink}}; font: 14px 'Noto Sans TC', sans-serif; cursor: pointer">{{t.name}}</button>
+                  </sc-for>
+                </div>
+              </div>
+              <p style="margin: 0; font-size: 14px; color: #5C6475; line-height: 1.7">比較標的和勘估標的逐項比，較好或較差幾級。每級的調整率在這裡設定；關掉的細項不出現在案件與報告。</p>
+              <div style="overflow-x: auto">
+                <table style="width: 100%; min-width: 560px; border-collapse: collapse; font-size: 15px">
+                  <thead><tr style="text-align: left; color: #5C6475; font-size: 13px"><th style="padding: 8px 12px; font-weight: 500">因素</th><th style="padding: 8px 12px; font-weight: 500">類別</th><th style="padding: 8px 12px; font-weight: 500">細項</th><th style="padding: 8px 12px; font-weight: 500; text-align: right">每級</th><th style="padding: 8px 12px; font-weight: 500; text-align: right">使用</th></tr></thead>
+                  <tbody>
+                    <sc-for list="{{factors}}" as="f" hint-placeholder-count="12">
+                      <tr style="border-top: 1px solid #D9DDE4; color: {{f.ink}}">
+                        <td style="padding: 8px 12px; font-size: 14px">{{f.group}}</td>
+                        <td style="padding: 8px 12px; font-size: 14px">{{f.cat}}</td>
+                        <td style="padding: 8px 12px">{{f.name}}</td>
+                        <td style="padding: 8px 12px; text-align: right; font-family: 'IBM Plex Mono', monospace">1%</td>
+                        <td style="padding: 8px 12px; text-align: right"><span style="padding: 2px 10px; border-radius: 12px; background: {{f.chipBg}}; color: {{f.chipInk}}; font-size: 13px">{{f.state}}</span></td>
+                      </tr>
+                    </sc-for>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div style="background: #FFFFFF; border: 1px solid #D9DDE4; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+              <h2 style="margin: 0; font-size: 18px">經驗調整</h2>
+              <p style="margin: 0; font-size: 14px; color: #5C6475; line-height: 1.7">本所常用的固定調整，例如路沖扣 3%。案件裡勾選後自動帶入；仍受單項 15%、總調整率 30% 的上限限制。</p>
+              <sc-for list="{{exps}}" as="e" hint-placeholder-count="7">
+                <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid #D9DDE4">
+                  <span style="flex: 1 1 260px; font-size: 15px">{{e.name}}<span style="display: block; font-size: 13px; color: #5C6475">{{e.group}}</span></span>
+                  <input aria-label="{{e.name}} 調整率" type="text" value="{{e.pct}}" style="width: 80px; height: 40px; padding: 0 10px; border: 1px solid #D9DDE4; border-radius: 8px; font: 16px 'IBM Plex Mono', monospace; text-align: right">
+                  <span style="width: 24px; font-size: 14px">%</span>
+                </div>
+              </sc-for>
+              <button type="button" style="align-self: flex-start; height: 40px; padding: 0 14px; border: 1px solid #D9DDE4; border-radius: 8px; background: #FFFFFF; font: 500 14px 'Noto Sans TC', sans-serif">新增經驗調整</button>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{isTexts}}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 16px">
+            <div style="background: #FFFFFF; border: 1px solid #D9DDE4; border-radius: 12px; padding: 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+              <label for="valid" style="flex: 1 1 300px; font-size: 15px">報告書有效期間<span style="display: block; font-size: 13px; color: #5C6475">印在報告書「估價報告書使用之限制」</span></label>
+              <input id="valid" type="text" value="6" style="width: 80px; height: 40px; padding: 0 10px; border: 1px solid #D9DDE4; border-radius: 8px; font: 16px 'IBM Plex Mono', monospace; text-align: right">
+              <span style="width: 32px; font-size: 14px">個月</span>
+            </div>
+            <sc-for list="{{texts}}" as="t" hint-placeholder-count="3">
+              <div style="background: #FFFFFF; border: 1px solid #D9DDE4; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+                <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 10px"><h2 style="margin: 0; font-size: 18px">{{t.title}}</h2><span style="font-size: 13px; color: #5C6475">{{t.count}} 條</span></div>
+                <ol style="margin: 0; padding-left: 24px; display: flex; flex-direction: column; gap: 6px; font-size: 15px; line-height: 1.8">
+                  <sc-for list="{{t.items}}" as="x" hint-placeholder-count="4"><li>{{x}}</li></sc-for>
+                </ol>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap"><button type="button" style="height: 40px; padding: 0 14px; border: 1px solid #D9DDE4; border-radius: 8px; background: #FFFFFF; font: 500 14px 'Noto Sans TC', sans-serif">編輯條文</button><button type="button" style="height: 40px; padding: 0 14px; border: 0; background: transparent; color: #2747A0; font: 14px 'Noto Sans TC', sans-serif">恢復公會範本</button></div>
+              </div>
+            </sc-for>
+          </div>
         </sc-if>
 
         <div style="background: #E6EBF7; border-radius: 12px; padding: 16px 20px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
@@ -113,7 +236,7 @@ a{color:#2747A0}a:hover{color:#1E3A85}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
 class Component extends DCLogic {
-  constructor(props) { super(props); this.state = { panel: 'weights' }; }
+  constructor(props) { super(props); this.state = { panel: 'weights', set: 'bldg' }; }
   renderVals() {
     const P = [['model', '模型比較'], ['select', '選取規則'], ['adjust', '因素細項與經驗調整'], ['weights', '類型、目的與方法權重'], ['income', '收益參數'], ['lda', '土地開發參數'], ['sources', '資料來源'], ['cost', '成本參數'], ['texts', '報告書範本條文'], ['check', '檢核門檻']];
     const cur = this.state.panel;
@@ -122,9 +245,13 @@ class Component extends DCLogic {
       return { label: p[1], bg: on ? '#E6EBF7' : 'transparent', ink: on ? '#2747A0' : '#161B26', font: (on ? '700' : '400') + " 15px 'Noto Sans TC', sans-serif", pick: () => this.setState({ panel: p[0] }) };
     });
     const purposes = [
-      ['買賣參考', 80, 20, 0, 0], ['抵押權設定', 70, 30, 0, 0], ['資產價值證明', 80, 20, 0, 0],
-      ['繼承、贈與', 80, 20, 0, 0], ['法院訴訟', 70, 30, 0, 0], ['都市更新權利變換', 60, 0, 0, 40]
+      ['買賣參考', 80, 20, 0, 0], ['抵押權設定', 70, 30, 0, 0], ['資產價值證明', 80, 20, 0, 0], ['繼承、贈與', 80, 20, 0, 0],
+      ['法院訴訟', 70, 30, 0, 0], ['都市更新權利變換', 60, 0, 0, 40], ['企業資產評價', 50, 50, 0, 0]
     ].map((r) => ({ name: r[0], c: r[1], i: r[2], k: r[3], l: r[4], iBg: r[0] === '抵押權設定' ? '#FDF0D8' : '#FFFFFF' }));
+    const kinds = [
+      ['區分所有建物', null], ['透天厝', [60, 0, 40, 0]], ['土地', [50, 0, 0, 50]], ['工業用地', [100, 0, 0, 0]],
+      ['旅館', [0, 50, 50, 0]], ['商辦、商場', [40, 40, 20, 0]], ['廠房', [50, 0, 50, 0]]
+    ].map((r) => r[1] ? { name: r[0], c: r[1][0], i: r[1][1], k: r[1][2], l: r[1][3], ink: '#161B26' } : { name: r[0], c: '依目的', i: '', k: '', l: '', ink: '#5C6475' });
     const checks = [
       ['lim15', '單項調整率上限', '技術規則 §25：任一單獨項目超過 15% 應排除', 15, '%'],
       ['lim30', '總調整率上限', '技術規則 §25：總調整率超過 30% 應排除', 30, '%'],
@@ -132,8 +259,79 @@ class Component extends DCLogic {
       ['min', '比較標的最少件數', '技術規則：至少 3 件', 3, '件'],
       ['diff', '各方法價格差異提醒', '本所設定：超過時要寫決定理由（§15）', 20, '%']
     ].map((c) => ({ id: c[0], label: c[1], law: c[2], v: c[3], unit: c[4] }));
-    const label = (P.find((p) => p[0] === cur) || P[3])[1];
-    return { panels: panels, purposes: purposes, checks: checks, isWeights: cur === 'weights', isCheck: cur === 'check', isOther: cur !== 'weights' && cur !== 'check', current: label };
+    const diffs = [
+      ['選取期間', '選取規則・買賣', '24 個月', '12 個月'], ['屋齡差距', '選取規則・買賣', '±10 年', '±5 年'], ['面積差距', '選取規則・買賣', '±40%', '±30%'],
+      ['價格日期調整月變動率', '選取規則', '0.3%', '0%'], ['空置損失', '收益參數', '1 個月', '1.5 個月'], ['收益資本化率預設', '收益參數', '1.25%', '1.8%'],
+      ['資本化率下限（各目的）', '收益參數', '抵押權設定 1.6%', '全部 1.6%'], ['費用加成（各目的）', '收益參數', '抵押權設定 ×1.2', '全部 ×1.2'],
+      ['買賣參考、繼承贈與的權重', '方法權重', '比較 80／收益 20', '比較 70／收益 30']
+    ].map((d) => ({ label: d[0], where: d[1], a: d[2], b: d[3] }));
+    const flag = (label, on) => ({ label: label, mark: on ? '✓' : '', bg: on ? '#2747A0' : '#FFFFFF', edge: on ? '#2747A0' : '#A9B1C2' });
+    const row = (id, label, hint, v, unit) => ({ id: id, label: label, hint: hint, v: v, unit: unit });
+    const G = {
+      select: [
+        { title: '買賣比較標的', note: '從實價登錄與本所案例自動挑比較標的時的條件。估價師在案件裡仍可手動加減。',
+          flags: [flag('同縣市', true), flag('同行政區', true), flag('同建物型態', true), flag('同使用分區', true), flag('排除特殊交易（親友、債務抵償等）', true), flag('排除預售屋', true)],
+          rows: [row('s-months', '選取期間', '價格日期往前算', 24, '個月'), row('s-age', '屋齡差距', '', 10, '年內'), row('s-area', '面積差距', '', 40, '%內'), row('s-floor', '樓層差距', '', 10, '層內'), row('s-n', '自動挑選件數', '', 3, '件'), row('s-rate', '價格日期調整月變動率', '依實價登錄迴歸估計；保守模型設 0', 0.3, '%／月')] },
+        { title: '挑選時的相似度配分', note: '分數越高越優先挑選，五項合計 100 分。',
+          flags: [], rows: [row('w-date', '日期差距', '', 30, '分'), row('w-age', '屋齡差距', '', 25, '分'), row('w-area', '面積差距', '', 20, '分'), row('w-floor', '樓層差距', '', 15, '分'), row('w-road', '同一路段', '', 10, '分')] },
+        { title: '租賃案例（收益法用）', note: '從實價登錄租賃資料挑租金參考。',
+          flags: [flag('同縣市', true), flag('同行政區', true), flag('同建物型態', false), flag('只用整戶出租（整棟、分層出租）', true), flag('排除附傢俱', false)],
+          rows: [row('r-months', '選取期間', '', 12, '個月'), row('r-area', '面積差距', '', 60, '%內')] }
+      ],
+      income: [
+        { title: '收益法預設值', note: '新案件帶入的預設；估價師在案件中可改並寫理由。', flags: [],
+          rows: [row('i-vac', '空置損失', '每年以幾個月租金計', 1, '個月'), row('i-cap', '收益資本化率', '直接資本化法預設', 1.25, '%')] },
+        { title: '依估價目的的限制', note: '資本化率低於下限不能簽名；費用加成會把總費用乘上倍數。', flags: [],
+          rows: [row('i-floor', '抵押權設定：資本化率下限', '', 1.6, '%'), row('i-mult', '抵押權設定：費用加成', '', 1.2, '倍')] }
+      ],
+      lda: [
+        { title: '費用率與利潤', note: '土地開發分析法新案件的預設值。', flags: [],
+          rows: [row('l-profit', '開發利潤率', '', 20, '%'), row('l-design', '規劃設計費', '佔營造施工費', 2, '%'), row('l-ad', '廣告銷售費', '佔總銷售金額', 6, '%'), row('l-mgmt', '管理費', '', 4.5, '%'), row('l-tax', '稅捐及其他負擔', '', 1, '%')] },
+        { title: '資本利息', note: '', flags: [],
+          rows: [row('l-own', '自有資金比例', '', 50, '%'), row('l-ownr', '自有資金利率', '', 1.7, '%'), row('l-loan', '借款利率', '', 3.27, '%')] },
+        { title: '規劃與效用比', note: '', flags: [],
+          rows: [row('l-free', '地上總樓地板 ÷ 容積樓地板', '含梯廳、陽台等免計容積', 1.3, '倍'), row('l-sale', '銷坪比', '可銷售面積 ÷ 容積樓地板', 1.75, '倍'), row('l-first', '一樓面積 ÷ 標準層', '', 0.88, '倍'), row('l-base', '比準層樓層', '', 4, '樓'), row('l-u1', '一樓效用比', '', 200, '%'), row('l-us', '每層效用比遞增', '比準層以上每層加、以下每層減', 1, '%'), row('l-car', '每車位面積', '', 18, '坪')] }
+      ],
+      sources: [
+        { title: '比較標的可以從哪裡來', note: '關掉的來源不會出現在自動挑選與搜尋結果。實價登錄怎麼同步，見案件的「資料來源」頁。',
+          flags: [flag('內政部實價登錄', true), flag('本所案例（只有本所看得到）', true)], rows: [] }
+      ],
+      cost: [
+        { title: '費用率與利潤', note: '成本法新案件的預設值。', flags: [],
+          rows: [row('c-unit', '營造施工費單價', '預設：鋼筋混凝土造 6–10 層', 11.2, '萬元／坪'), row('c-design', '規劃設計費', '', 2.5, '%'), row('c-ad', '廣告銷售費', '', 4, '%'), row('c-mgmt', '管理費', '', 2, '%'), row('c-tax', '稅捐及其他負擔', '', 1, '%'), row('c-int', '資本利息', '', 2, '%'), row('c-profit', '開發利潤率', '', 10, '%')] },
+        { title: '折舊', note: '', flags: [],
+          rows: [row('c-life', '經濟耐用年數', '', 50, '年'), row('c-salv', '殘餘價格率', '', 0, '%')] },
+        { title: '營造施工費單價表', note: '案件選構造與樓層後自動帶入。正式使用前請依全聯會最新營造或施工費標準表更新。', flags: [],
+          rows: [row('t1', '加強磚造 1–3 層', '', 7.6, '萬元／坪'), row('t2', '鋼筋混凝土造 4–5 層', '', 9.8, '萬元／坪'), row('t3', '鋼筋混凝土造 6–10 層', '', 11.2, '萬元／坪'), row('t4', '鋼筋混凝土造 11–15 層', '', 12.6, '萬元／坪'), row('t5', '鋼骨鋼筋混凝土造 16–25 層', '', 15.8, '萬元／坪'), row('t6', '鋼骨造 26 層以上', '', 19.5, '萬元／坪')] }
+      ]
+    };
+    const FS = {
+      bldg: { name: '建物', region: [['交通運輸', '交通'], ['公共設施', '生活機能'], ['公共設施', '學區'], ['公共設施', '公共設施'], ['自然條件', '嫌惡設施'], ['發展潛力', '發展趨勢', 0]],
+        indiv: [['建物條件', '樓層'], ['建物條件', '景觀'], ['建物條件', '面積'], ['建物條件', '屋齡'], ['建物條件', '採光通風'], ['建物條件', '格局'], ['建物條件', '屋況'], ['建物條件', '管理'], ['建物條件', '公設比', 0], ['道路條件', '臨路寬度', 0], ['宗地條件', '總價與單價關係', 0]] },
+      land: { name: '土地', region: [['交通運輸', '主要道路'], ['交通運輸', '捷運、公車便利性'], ['交通運輸', '鐵路、交流道接近程度'], ['自然條件', '景觀'], ['自然條件', '排水、地勢、災害影響'], ['公共設施', '學校、市場'], ['公共設施', '公園、服務性設施'], ['發展潛力', '重大建設'], ['發展潛力', '發展趨勢、生活圈']],
+        indiv: [['道路條件', '道路寬度'], ['道路條件', '道路鋪裝、種別'], ['接近條件', '接近車站、學校、市場'], ['接近條件', '接近公園、停車場、商圈'], ['週邊環境', '地勢、日照'], ['週邊環境', '嫌惡設施、鄰地使用'], ['行政條件', '使用分區、建蔽率'], ['行政條件', '容積率、禁限建'], ['宗地條件', '面積'], ['宗地條件', '面寬、深度'], ['宗地條件', '形狀'], ['宗地條件', '臨路情形'], ['宗地條件', '總價與單價關係'], ['宗地條件', '規劃可行性']] },
+      ind: { name: '工業', region: [['交通運輸', '主要道路、交流道'], ['交通運輸', '港口、鐵路'], ['公共設施', '電力、產業用水'], ['公共設施', '污廢水、廢棄物處理'], ['發展潛力', '產業聚集、上下游'], ['發展潛力', '擴廠可能性、勞工來源']],
+        indiv: [['道路條件', '道路寬度'], ['道路條件', '道路種別'], ['道路條件', '貨車進出便利性'], ['宗地條件', '面積'], ['宗地條件', '形狀'], ['宗地條件', '臨路面數'], ['宗地條件', '土壤污染'], ['行政條件', '使用變更、轉用'], ['建物條件', '廠房結構、樓高', 0]] }
+    };
+    const setKey = this.state.set;
+    const sets = Object.keys(FS).map((k) => {
+      const on = k === setKey;
+      return { name: FS[k].name, bg: on ? '#2747A0' : '#FFFFFF', ink: on ? '#FFFFFF' : '#161B26', edge: on ? '#2747A0' : '#D9DDE4', pick: () => this.setState({ set: k }) };
+    });
+    const fx = (g) => (x) => { const on = x[2] !== 0; return { group: g, cat: x[0], name: x[1], state: on ? '使用' : '關閉', chipBg: on ? '#E2F2E8' : '#EDEFF3', chipInk: on ? '#1D6B43' : '#3A4253', ink: on ? '#161B26' : '#5C6475' }; };
+    const factors = FS[setKey].region.map(fx('區域因素')).concat(FS[setKey].indiv.map(fx('個別因素')));
+    const EX = [['路沖', 'indiv', -3, 'bldg land'], ['臨公園、綠地', 'region', 2, 'bldg land'], ['邊間', 'indiv', 1.5, 'bldg'], ['頂樓', 'indiv', -2, 'bldg'],
+      ['鄰近高壓電塔、變電所', 'region', -5, 'bldg land ind'], ['臨 15 公尺以上道路', 'region', 2, 'bldg land ind'], ['無電梯四樓以上', 'indiv', -4, 'bldg'],
+      ['雙面臨路（角地）', 'indiv', 3, 'land ind'], ['位法定山坡地', 'indiv', -5, 'land'], ['畸零地、難以單獨開發', 'indiv', -10, 'land']];
+    const exps = EX.filter((e) => e[3].split(' ').indexOf(setKey) >= 0).map((e) => ({ name: e[0], group: e[1] === 'region' ? '區域因素' : '個別因素', pct: (e[2] > 0 ? '+' : '') + e[2] }));
+    const texts = [
+      { title: '估價立場聲明', items: ['本事務所以公正第三人立場進行客觀評估。', '本事務所與委託人及受勘估單位僅為單純業務往來關係。', '本事務所及本所估價師與委託人、不動產所有權人或交易雙方，並無國際會計準則第 24 號（IAS 24）所定之關係人或實質關係人之情事。', '本報告書所載內容絕無虛偽或隱匿之情事，事實描述具真實確切性。', '本報告書之分析意見及結論，係基於報告書所載假設及限制條件下成立，屬估價師中立之專業評論。', '本事務所對勘估標的無現有或可預期之利益；對勘估標的之權利關係人亦無個人私利或偏見。', '本事務所收取之報酬係專業勞務之正當報酬，不為不正當之競價，亦不刻意扭曲合理之估價結果。', '本報告書內容遵循不動產估價師法及不動產估價技術規則，並依中華民國不動產估價師公會全國聯合會「敘述式估價報告書範本」格式製作。'] },
+      { title: '估價前提與假設', items: ['除報告書另有聲明外，勘估標的之所有權視為正常狀態且具市場性。', '除報告書另有聲明外，評估結論未考慮抵押權或其他權利設定之影響。', '報告書引用他人提供之資訊，經估價師盡力查證後認為確實可靠。', '勘估標的之土地及其地上物視為一般正常情形，無隱藏或一般勘察無法發現之影響價值條件。', '除報告書另有聲明外，勘估標的視為符合環境保護相關法規，未受限制。', '勘估標的可能存在之危險因子（如土壤或地下水污染、石棉等）不在估價師勘察範圍內，本報告假設不存在此類影響價值之因素；如有需要，使用者應另聘專家分析。'] },
+      { title: '估價報告書使用之限制', items: ['本報告書之持有人無出版本報告書之權利。', '未經估價師書面同意，報告書全部或部分內容（尤其估價結論、估價師身分及事務所）不得經由廣告、公共關係、新聞或其他媒體公開。', '評估結果僅適用於整體勘估標的；除報告書另有聲明，將總值按權利比例或其他方式劃分所得之結果均屬無效。', '報告書之預測係基於當前市場條件、短期供需與穩定經濟基礎，將隨未來條件改變而變動。', '評估結果僅供報告書所載估價目的參考，估價目的變更可能使估價金額改變。', '評估結果係在報告書所載估價條件下形成，使用者應了解估價條件以免誤用。', '評估結果僅具不動產價值參考性質，不必然為委託人或使用人之最後決定金額。', '報告書使用者使用本報告書致違反個人資料保護法者，應自負法律責任。'] }
+    ].map((t) => ({ title: t.title, items: t.items, count: t.items.length }));
+    const isParams = !!G[cur];
+    return { panels: panels, purposes: purposes, kinds: kinds, checks: checks, diffs: diffs, groups: G[cur] || [], sets: sets, factors: factors, exps: exps, texts: texts,
+      isWeights: cur === 'weights', isCheck: cur === 'check', isCompare: cur === 'model', isAdjust: cur === 'adjust', isTexts: cur === 'texts', isParams: isParams };
   }
 }
 </script>
