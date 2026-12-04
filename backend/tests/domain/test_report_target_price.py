@@ -1,4 +1,4 @@
-"""目標價格只是案件中的欄位，不得出現在任何報告輸出。"""
+"""委託人期望價格（舊稱目標價格）只是案件中的欄位，不得出現在任何報告輸出。"""
 
 import copy
 import json
@@ -46,4 +46,5 @@ def test_target_price_is_never_printed(name: str) -> None:
         assert "12345678" not in text
         assert "12,345,678" not in text
         assert "目標價格" not in text
+        assert "期望價格" not in text
         assert "targetPrice" not in text

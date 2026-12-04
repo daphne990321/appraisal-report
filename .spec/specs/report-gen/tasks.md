@@ -44,5 +44,5 @@
   - File: domain/report/html.py；golden 的 html 全部逐字相同；XSS 測試。
 - [x] 8. render_docx
   - File: domain/report/docx.py、tests/domain/test_report_docx.py；pyproject 加 python-docx。
-- [x] 9. 目標價格不輸出的測試、domain import 限制測試更新、清理
+- [x] 9. 委託人期望價格不輸出的測試、domain import 限制測試更新、清理
   - File: tests/domain/test_report_target_price.py、tests/domain/test_domain_imports.py

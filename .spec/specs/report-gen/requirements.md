@@ -58,7 +58,7 @@ product.md 的「計算只有一份」與「說人話、民國年」：報告上
 #### Acceptance Criteria
 
 1. 系統 SHALL 提供 `report_context()`，依舊版 app3.js reportCtx 由案件與計算結果組出 kind、cn、inds、exp、selText、marketStats、capName。
-2. 目標價格 SHALL 不出現在任何報告輸出（敘述式、摘要式、HTML、Word），有自動測試。
+2. 委託人期望價格 SHALL 不出現在任何報告輸出（敘述式、摘要式、HTML、Word），有自動測試。
 3. 報告產生 SHALL 是純函式：不讀時鐘、環境變數、檔案或資料庫。
 
 ## Non-Functional Requirements

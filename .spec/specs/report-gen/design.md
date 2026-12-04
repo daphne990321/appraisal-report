@@ -8,7 +8,7 @@
 
 - tech.md：python-docx 產生 Word；domain 是純函式。
 - structure.md：`domain/report/` 放報告區塊、敘述式、摘要式、HTML、Word；檔案 ≤ 300 行。
-- product.md：目標價格不進報告；資料不足標 ⟦…⟧。
+- product.md：委託人期望價格不進報告；資料不足標 ⟦…⟧。
 
 ## 模組配置
 
@@ -62,5 +62,5 @@ def split_placeholders(text: str) -> list[tuple[str, bool]]: ...     # [(文字,
 - `tests/domain/test_report_golden.py`：31 個 golden 情境，依 `format` 選 narrative 或 summary，比 `blocks` 與 `html` 逐字相同。
 - `tests/domain/test_report_docx.py`：每個 golden 情境產生 docx，用 python-docx 讀回，段落與表格文字依序和 blocks 對得上；檢查頁面尺寸、邊界、頁首文字、待填欄位是黃底且沒有「⟦」。
 - `tests/domain/test_report_format.py`：report_format 的各分支；report_context 的 reg 與 capName 分支。
-- 目標價格：在案件放入目標價格（例如 `targetPrice: 12345678`）後產生所有輸出，數字與欄位名稱都不出現。
+- 委託人期望價格：在案件放入委託人期望價格（例如 `targetPrice: 12345678`）後產生所有輸出，數字與欄位名稱都不出現。
 - XSS：案件文字含 `<script>`、`"` 時，HTML 只出現跳脫後的文字。
