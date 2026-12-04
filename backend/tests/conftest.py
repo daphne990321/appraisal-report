@@ -21,6 +21,7 @@ from appraisal.config import Settings, get_settings
 from appraisal.db import create_engine, create_sessionmaker
 from tests.fixtures.app_client import RunningApp, open_running_app
 from tests.fixtures.database import create_test_database
+from tests.fixtures.offices import TwoOffices, create_two_offices
 
 
 @pytest.fixture(scope="session")
@@ -85,3 +86,9 @@ async def app(running_app: RunningApp) -> FastAPI:
 @pytest_asyncio.fixture
 async def client(running_app: RunningApp) -> httpx.AsyncClient:
     return running_app.client
+
+
+@pytest_asyncio.fixture
+async def offices(db_session: AsyncSession) -> TwoOffices:
+    """事務所 A 與 B，各有三種角色的 Actor。"""
+    return await create_two_offices(db_session)

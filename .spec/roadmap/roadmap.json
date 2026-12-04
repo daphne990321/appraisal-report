@@ -3,9 +3,7 @@
   "intro": [
     "把單一 HTML + Supabase 的估價報告產生器，改成 Python FastAPI 後端 + PostgreSQL + React SPA 的自架平台（podman compose），並加入可操作案件的 AI 助理。新版放在舊版旁邊，最後一段才搬資料並移除舊版。每一段送一個 PR 給 upstream。"
   ],
-  "now": [
-    "calc-engine、report-gen 完成；visual-design 第一輪 11 張完成（配色地籍藍）。下一步：安裝 Podman Desktop 後做 accounts-domain；visual-design 第二輪（設定、成員、資料來源、歷程、接案初估、各種狀態）可同時進行。全部節點由 Claude（建構師）負責。"
-  ],
+  "now": "accounts-domain 第 1 段完成；下一步第 2 段（Service 規則）。帳號規則第 6、7 題待討論。",
   "children": [
     {
       "id": "foundation",
@@ -86,7 +84,7 @@
     {
       "id": "accounts-domain",
       "title": "資料模型、帳號與身分",
-      "status": "planned",
+      "status": "decided",
       "tickets": [
         "bl-59cb59"
       ],
@@ -98,9 +96,61 @@
       "summary": "offices / members / identities / invitations / cases / models / settings / audit schema；可外掛的登入提供者（本系統帳號、Google、M365、Meta）、session、邀請、重設密碼；事務所隔離與身分規則",
       "detail": "範圍（做）：Alembic schema 與 Repository / Service 基礎：offices、members（role appraiser|assistant|manager、active、display_name、cert_no）、identities（提供者 + subject）、invitations、sessions、password_resets、cases（文件 JSONB + 流程欄位 + version + signed）、models、office_settings、audit_logs（MCP 的 OAuth client 與 token 表由 mcp-endpoint 加，AI 對話表由 ai-assistant 加）；登入流程（local argon2id、Google、Entra、Meta 為各一個提供者檔案）、HttpOnly session cookie、邀請、重設密碼（SMTP）、email_verified 才可用 email 連結身分。\n範圍（不做）：案件端點與流程規則的 REST 入口（case-api）、登入畫面（frontend-app）、MCP 的 OAuth（mcp-endpoint）。\n搬移來源：supabase/001_init.sql（offices、members、cases、models、office_settings、audit_log）、006_case_mgmt.sql（manager 身分、active、assignee、appraiser、stage、status、due_date、version）、008_handoff.sql（handoff_note 500 字、handoff_by、handoff_at）。把這些 DB 觸發器與 RLS 改成 Service 層規則：guard_case（簽名後不可改不可刪；只有 appraiser 可簽；不可換事務所；manager 不可改 data、case_no、kind、signed，不可新增與刪除；assignee 必須同事務所；appraiser 必須是同事務所的 appraiser）、stamp_row（updated_by、updated_at；version 只在 data 或 signed 改變時加 1）、stamp_handoff（handoff_by 取自 actor、handoff_at 由伺服器填）、log_case（記錄 assignee、appraiser、stage、status、due_date、note、data 的前後值；什麼都沒變不記）。\n限制：不使用 RLS；每個 Repository 方法必帶 office_id；Service 第一個參數是 actor；舊的 members.user_id 是 PK（一人一所）；稽核紀錄只新增；時間欄位 timestamptz；命名依 structure.md。\n完成訊號：每個 Repository 方法有「別的事務所」拒絕測試；每條身分規則（上面 guard_case 各條）有 Service 測試；提供者核心流程不含 if provider == ...，測試用一個假提供者證明；Alembic 升級可重複執行。\n交給下游：Actor / CurrentUser 依賴、Repository 基底（強制 office 條件）、全部資料表、session 與 token 驗證、稽核寫入函式（case-api、lvr-sync、mcp-endpoint 使用）。",
       "notes": [
-        "2026-11-12 使用者決定：分個人版與企業版，同一套資料模型，差別是事務所上的功能開關；開放自行註冊，註冊時建立只有一人的個人版事務所（見 steering product.md、tech.md）。"
+        "2026-11-12 使用者決定：分個人版與企業版，同一套資料模型，差別是事務所上的功能開關；開放自行註冊，註冊時建立只有一人的個人版事務所（見 steering product.md、tech.md）。",
+        "2026-12-05 分成 4 段（schema、rules、login、providers），各段為子節點。"
       ],
       "children": [
+        {
+          "id": "accounts-domain.schema",
+          "title": "第 1 段：核心資料表與 Repository 基底",
+          "status": "done",
+          "ordinal": 1,
+          "dependsOn": [
+            "foundation"
+          ],
+          "updated": "2026-12-05",
+          "summary": "offices、members、cases、models、office_settings、office_comparables、audit_logs；Repository 綁定事務所；Actor 型別",
+          "detail": "規格：.spec/specs/accounts-domain/（第 1 段已寫，其餘開工時補）。",
+          "notes": [
+            "2026-12-05 完成：7 張表（migration 0002）、Repository 綁定事務所、Actor；跨所負責人由複合外鍵擋下、稽核紀錄不能修改／刪除／TRUNCATE；後端 768 項測試通過。"
+          ]
+        },
+        {
+          "id": "accounts-domain.rules",
+          "title": "第 2 段：案件、模型、設定的 Service 規則",
+          "status": "planned",
+          "ordinal": 2,
+          "dependsOn": [
+            "accounts-domain.schema"
+          ],
+          "updated": "2026-12-05",
+          "summary": "身分規則、簽名鎖定、版本檢查、稽核寫入、案件編號；建立事務所指令與內建模型複製",
+          "detail": "規格：.spec/specs/accounts-domain/（第 1 段已寫，其餘開工時補）。"
+        },
+        {
+          "id": "accounts-domain.login",
+          "title": "第 3 段：登入、session、註冊、邀請、重設密碼、停用成員",
+          "status": "planned",
+          "ordinal": 3,
+          "dependsOn": [
+            "accounts-domain.rules"
+          ],
+          "updated": "2026-12-05",
+          "summary": "本系統帳號（argon2id）、HttpOnly session、自行註冊建立個人版事務所、邀請規則、SMTP、停用時撤銷 session",
+          "detail": "規格：.spec/specs/accounts-domain/（第 1 段已寫，其餘開工時補）。"
+        },
+        {
+          "id": "accounts-domain.providers",
+          "title": "第 4 段：外部登入提供者",
+          "status": "planned",
+          "ordinal": 4,
+          "dependsOn": [
+            "accounts-domain.login"
+          ],
+          "updated": "2026-12-05",
+          "summary": "提供者介面（不含 if provider）、假提供者測試、Google、Microsoft（Entra）、Meta",
+          "detail": "規格：.spec/specs/accounts-domain/（第 1 段已寫，其餘開工時補）。"
+        },
         {
           "id": "accounts-domain.q-multi-office-person",
           "title": "同一個人可否在兩個事務所各有成員",
