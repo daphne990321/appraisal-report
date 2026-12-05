@@ -12,3 +12,12 @@
 | D6 | `actor.py` 放在套件根目錄 | api、services、repositories 都會用；放在任何一層都會讓別層反向依賴 | 放在 services/ |
 | D7 | 登入時跨事務所找成員的查詢，留到第 3 段才加，並且是唯一的例外 | 第 1 段沒有使用者；例外越晚加、越少、越明確越好 | 現在就在 MemberRepository 加一個不綁事務所的方法 |
 | D8 | 登入相關資料表（identities、invitations、sessions、password_resets）移到第 3 段 | 資料表和使用它的程式一起加入、一起測試 | 第 1 段一次建好全部資料表 |
+
+## 2026-12-05 使用者決定後的修改
+
+| # | 修改 | 來源 |
+|---|---|---|
+| C1 | 移除 `members.license_verified_at` | 使用者決定不核對估價師身分（系統是輔助工具） |
+| C2 | `cases` 加 `private_owner_id`；CaseRepository 排除別人的私人案件 | 使用者決定個人版升級後，舊案件逐件選擇是否移入共用空間，沒移入的只有自己看得到 |
+
+migration 0002 還沒部署到任何正式環境，所以直接修改 0002，不另加 revision。

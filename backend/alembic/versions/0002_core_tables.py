@@ -69,7 +69,6 @@ def upgrade() -> None:
         sa.Column("role", sa.Text(), nullable=False),
         sa.Column("active", sa.Boolean(), server_default=sa.true(), nullable=False),
         sa.Column("cert_no", sa.Text(), nullable=True),
-        sa.Column("license_verified_at", sa.DateTime(timezone=True), nullable=True),
         *_timestamp_columns(),
         sa.CheckConstraint("email = lower(email)", name=op.f("ck_members_email_lowercase")),
         sa.CheckConstraint(
@@ -97,6 +96,7 @@ def upgrade() -> None:
         sa.Column("due_date", sa.Date(), nullable=True),
         sa.Column("assignee_id", postgresql.UUID(as_uuid=True), nullable=True),
         sa.Column("appraiser_id", postgresql.UUID(as_uuid=True), nullable=True),
+        sa.Column("private_owner_id", postgresql.UUID(as_uuid=True), nullable=True),
         sa.Column("handoff_note", sa.Text(), nullable=True),
         sa.Column("handoff_by", postgresql.UUID(as_uuid=True), nullable=True),
         sa.Column("handoff_at", sa.DateTime(timezone=True), nullable=True),
@@ -122,6 +122,7 @@ def upgrade() -> None:
         ),
         _member_fk("cases", "assignee_id"),
         _member_fk("cases", "appraiser_id"),
+        _member_fk("cases", "private_owner_id"),
         _member_fk("cases", "handoff_by"),
         _member_fk("cases", "signed_by"),
         _member_fk("cases", "created_by"),

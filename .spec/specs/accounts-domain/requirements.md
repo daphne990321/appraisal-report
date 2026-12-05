@@ -39,7 +39,8 @@
 1. 每個 Repository SHALL 在建立時綁定一個事務所，之後所有查詢與寫入都自動帶上這個事務所條件。
 2. SHALL 沒有「不帶事務所」的查詢方法（`offices` 的 Repository 也只能讀自己綁定的那一個事務所）。
 3. 用別的事務所的資料 id 讀取 SHALL 得到「找不到」，和資料不存在一樣，不透露資料存在。
-4. Repository SHALL 不 commit。
+4. 私人案件（個人版升級後還沒移入共用空間的舊案件）SHALL 只有擁有者讀得到、刪得到；對同事和別的事務所一樣是「找不到」。
+5. Repository SHALL 不 commit。
 
 ### R4 執行者（Actor）
 

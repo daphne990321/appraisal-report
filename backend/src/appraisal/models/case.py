@@ -48,6 +48,7 @@ class Case(IdMixin, TimestampMixin, Base):
         CheckConstraint("char_length(handoff_note) <= 500", name="handoff_note_length"),
         _member_fk("assignee_id"),
         _member_fk("appraiser_id"),
+        _member_fk("private_owner_id"),
         _member_fk("handoff_by"),
         _member_fk("signed_by"),
         _member_fk("created_by"),
@@ -71,6 +72,9 @@ class Case(IdMixin, TimestampMixin, Base):
     due_date: Mapped[date | None] = mapped_column(Date)
     assignee_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
     appraiser_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+    # 私人案件的擁有者：個人版升級成企業版時，舊案件先是私人的，只有擁有者看得到；
+    # 擁有者把它移進事務所共用空間時改成空值
+    private_owner_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
     handoff_note: Mapped[str | None] = mapped_column(Text)
     handoff_by: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
     handoff_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

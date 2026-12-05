@@ -1,12 +1,10 @@
 """事務所成員。成員只能停用，不能刪除。"""
 
 import uuid
-from datetime import datetime
 
 from sqlalchemy import (
     Boolean,
     CheckConstraint,
-    DateTime,
     ForeignKey,
     Text,
     UniqueConstraint,
@@ -37,4 +35,3 @@ class Member(IdMixin, TimestampMixin, Base):
     role: Mapped[str] = mapped_column(Text, nullable=False)
     active: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=true())
     cert_no: Mapped[str | None] = mapped_column(Text)
-    license_verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

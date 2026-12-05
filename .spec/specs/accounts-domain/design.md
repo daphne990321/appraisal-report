@@ -4,7 +4,7 @@
 
 - steering：tech.md「分層」「案件文件」「多人同時作業」「多事務所隔離」「稽核紀錄」「Data Storage」；structure.md 命名規則、依賴方向。
 - 舊版 schema：supabase/001_init.sql、006_case_mgmt.sql、008_handoff.sql（只參考欄位，不搬 RLS 與觸發器；觸發器的規則在第 2 段改成 Service 規則）。
-- 已決定的待決問題：q-multi-office-person（一人一所）、q-model-key-and-deletion（文字代號）、q-own-cases-storage（逐筆資料表）、q-appraiser-license（核對前不能簽名）。
+- 已決定的待決問題：q-multi-office-person（一人一所）、q-model-key-and-deletion（文字代號）、q-own-cases-storage（逐筆資料表）、q-appraiser-license（不核對估價師身分）、q-edition-upgrade（升級後舊案件逐件選擇是否移入共用空間）。
 
 ## 檔案
 
@@ -66,7 +66,6 @@ backend/
 | role | text not null | `appraiser`、`assistant`、`manager`（check） |
 | active | boolean not null default true | |
 | cert_no | text null | 估價師證書字號 |
-| license_verified_at | timestamptz null | 系統管理員核對證書的時間；空值時不能簽名（第 2 段用） |
 | created_at, updated_at | | |
 
 約束：`uq_members_email`；`uq_members_office_id_id (office_id, id)`，給其他表的複合外鍵用；check `email = lower(email)`。
@@ -87,6 +86,7 @@ backend/
 | due_date | date null | |
 | assignee_id | uuid null | 負責人 |
 | appraiser_id | uuid null | 負責估價師 |
+| private_owner_id | uuid null | 私人案件的擁有者；空值是事務所共用案件 |
 | handoff_note | text null | check：長度 ≤ 500 |
 | handoff_by | uuid null | |
 | handoff_at | timestamptz null | |
@@ -96,7 +96,7 @@ backend/
 | created_by, updated_by | uuid not null | |
 | created_at, updated_at | | |
 
-**同所保證**：`assignee_id`、`appraiser_id`、`handoff_by`、`signed_by`、`created_by`、`updated_by` 各用複合外鍵 `(office_id, X) → members(office_id, id)`。別的事務所的成員 id 在資料庫層就寫不進去。`appraiser_id` 必須是「估價師」身分，這是身分規則，在第 2 段由 Service 檢查。
+**同所保證**：`assignee_id`、`appraiser_id`、`private_owner_id`、`handoff_by`、`signed_by`、`created_by`、`updated_by` 各用複合外鍵 `(office_id, X) → members(office_id, id)`。別的事務所的成員 id 在資料庫層就寫不進去。`appraiser_id` 必須是「估價師」身分，這是身分規則，在第 2 段由 Service 檢查。
 
 索引：`ix_cases_office_id_stage`、`ix_cases_office_id_assignee_id`、`ix_cases_office_id_due_date`（清單與看板用）。
 
@@ -152,6 +152,12 @@ Python 類別叫 `ValuationModel`，避免和 SQLAlchemy 的「model」混在一
 
 > 這和 tech.md「觸發器規則改成 Service 層規則」不衝突：那條指的是業務規則（誰能改什麼）。「稽核紀錄永不改寫」是不分入口的資料完整性，放在資料庫最穩。
 
+### 私人案件
+
+個人版升級成企業版後，舊案件預設是私人的（`private_owner_id` 是升級前那位估價師），只有他看得到；他可以一件一件移進事務所共用空間（`private_owner_id` 改成空值）。新建的案件都是共用的。
+
+「看得到」的條件是：同一事務所，而且（共用，或擁有者是自己）。`CaseRepository` 覆寫 `_select()` 加上這個條件，刪除也一樣；所以私人案件和別所案件一樣，對同事來說是「找不到」。升級與移入的流程在第 2、3 段。
+
 ## Actor
 
 ```python
@@ -191,7 +197,7 @@ class OfficeScopedRepository(Generic[ModelT]):
 |---|---|
 | OfficeRepository | `get_current()`：只讀綁定的事務所 |
 | MemberRepository | `get`、`list`、`get_by_email`（只在本所內找）、`add` |
-| CaseRepository | `get`、`get_by_case_no`、`list`、`add`、`delete` |
+| CaseRepository | `get`、`get_by_case_no`、`list`、`add`、`delete`；全部方法另外排除別人的私人案件 |
 | ModelRepository | `get`、`get_by_key`、`list`、`add`、`delete` |
 | OfficeSettingsRepository | `get_current()`、`add` |
 | OfficeComparableRepository | `get`、`list`、`add`、`delete` |

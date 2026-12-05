@@ -116,3 +116,14 @@ async def test_audit_log_truncate_is_rejected(
     with pytest.raises(DBAPIError, match="append-only"):
         async with db_session.begin_nested():
             await db_session.execute(text("TRUNCATE audit_logs"))
+
+
+async def test_private_owner_from_another_office_is_rejected(
+    db_session: AsyncSession, offices: TwoOffices
+) -> None:
+    repo = CaseRepository(db_session, offices.a.appraiser)
+    with pytest.raises(IntegrityError):
+        async with db_session.begin_nested():
+            await repo.add(
+                new_case(offices.a.appraiser, private_owner_id=offices.b.appraiser.member_id)
+            )
