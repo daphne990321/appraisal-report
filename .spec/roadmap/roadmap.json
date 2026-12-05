@@ -3,7 +3,7 @@
   "intro": [
     "把單一 HTML + Supabase 的估價報告產生器，改成 Python FastAPI 後端 + PostgreSQL + React SPA 的自架平台（podman compose），並加入可操作案件的 AI 助理。新版放在舊版旁邊，最後一段才搬資料並移除舊版。每一段送一個 PR 給 upstream。"
   ],
-  "now": "accounts-domain 第 1 段完成；下一步第 2 段（Service 規則）。帳號規則第 6、7 題待討論。",
+  "now": "accounts-domain 第 1 段完成；版本分類（個人版／企業版）已定案；下一步第 2 段（Service 規則）。帳號規則只剩登入期限待討論。",
   "children": [
     {
       "id": "foundation",
@@ -35,7 +35,8 @@
         "2026-11-12：範圍加入案件清單的月曆 view（估價師訪談：同時一二十件案件，排程要整合進案件管理）。",
         "2026-11-12：開放自行註冊，登入頁要加註冊入口與 email 驗證流程；範例畫布的登入頁仍寫「不開放自行註冊」，已過時。",
         "2026-11-22 第一輪正式稿（11 張）：.spec/design/project，Artifact https://claude.ai/artifact/EoCRGkuk4UNFnE2oMXUUd2。設計 token、登入／註冊個人版、案件清單與看板（7 個篩選）、月曆與每人案件量、案件頁（試算、目標價格差距、法規檢查、還差 N 項可簽名、交接面板、確認儲存列）、三欄（AI 建議草稿與採用）、版本衝突、報告預覽、手機清單／現勘／交接確認。取代 11/07 範例初稿（舊稿在 git 7760272）。尚缺（第二輪）：估價模型與事務所設定、成員與邀請、資料來源面板、歷程全頁、接案初估與報價、各畫面的空／載入／錯誤／唯讀／已簽名狀態。",
-        "2026-11-29 第二輪（7 張，共 18 張）：接案初估與報價（消金／企金、價格範圍用實價登錄＋本所案例、目標價格對照、報價單、建立正式案件）、估價模型（10 個子頁，畫了方法權重與檢核門檻，用內建模型真實數值）、事務所設定（版本、事務所資料、報告範本上傳、報價規則、登入方式）、成員與邀請（估價師／助理／經營管理）、資料來源（實價登錄、本所案例、謄本 PDF 擷取、公告現值）、歷程（AI 代表某人、採用紀錄）、各種狀態（空白、載入、錯誤、已簽名唯讀、沒有權限）。待訪談後補：報價規則、企金接案問題清單、已簽名案件的更正方式、NAS 登入。估價模型其餘 8 個子頁沿用舊版欄位，第三輪再畫。"
+        "2026-11-29 第二輪（7 張，共 18 張）：接案初估與報價（消金／企金、價格範圍用實價登錄＋本所案例、目標價格對照、報價單、建立正式案件）、估價模型（10 個子頁，畫了方法權重與檢核門檻，用內建模型真實數值）、事務所設定（版本、事務所資料、報告範本上傳、報價規則、登入方式）、成員與邀請（估價師／助理／經營管理）、資料來源（實價登錄、本所案例、謄本 PDF 擷取、公告現值）、歷程（AI 代表某人、採用紀錄）、各種狀態（空白、載入、錯誤、已簽名唯讀、沒有權限）。待訪談後補：報價規則、企金接案問題清單、已簽名案件的更正方式、NAS 登入。估價模型其餘 8 個子頁沿用舊版欄位，第三輪再畫。",
+        "2026-12-05 待改：登入／註冊畫面要能選個人版或企業版；事務所設定加「升級成企業版」；個人版的估價模型與報告範本可編輯（不是只能用內建）。"
       ],
       "children": [
         {
@@ -92,12 +93,13 @@
       "dependsOn": [
         "foundation"
       ],
-      "updated": "2026-11-13",
+      "updated": "2026-12-05",
       "summary": "offices / members / identities / invitations / cases / models / settings / audit schema；可外掛的登入提供者（本系統帳號、Google、M365、Meta）、session、邀請、重設密碼；事務所隔離與身分規則",
       "detail": "範圍（做）：Alembic schema 與 Repository / Service 基礎：offices、members（role appraiser|assistant|manager、active、display_name、cert_no）、identities（提供者 + subject）、invitations、sessions、password_resets、cases（文件 JSONB + 流程欄位 + version + signed）、models、office_settings、audit_logs（MCP 的 OAuth client 與 token 表由 mcp-endpoint 加，AI 對話表由 ai-assistant 加）；登入流程（local argon2id、Google、Entra、Meta 為各一個提供者檔案）、HttpOnly session cookie、邀請、重設密碼（SMTP）、email_verified 才可用 email 連結身分。\n範圍（不做）：案件端點與流程規則的 REST 入口（case-api）、登入畫面（frontend-app）、MCP 的 OAuth（mcp-endpoint）。\n搬移來源：supabase/001_init.sql（offices、members、cases、models、office_settings、audit_log）、006_case_mgmt.sql（manager 身分、active、assignee、appraiser、stage、status、due_date、version）、008_handoff.sql（handoff_note 500 字、handoff_by、handoff_at）。把這些 DB 觸發器與 RLS 改成 Service 層規則：guard_case（簽名後不可改不可刪；只有 appraiser 可簽；不可換事務所；manager 不可改 data、case_no、kind、signed，不可新增與刪除；assignee 必須同事務所；appraiser 必須是同事務所的 appraiser）、stamp_row（updated_by、updated_at；version 只在 data 或 signed 改變時加 1）、stamp_handoff（handoff_by 取自 actor、handoff_at 由伺服器填）、log_case（記錄 assignee、appraiser、stage、status、due_date、note、data 的前後值；什麼都沒變不記）。\n限制：不使用 RLS；每個 Repository 方法必帶 office_id；Service 第一個參數是 actor；舊的 members.user_id 是 PK（一人一所）；稽核紀錄只新增；時間欄位 timestamptz；命名依 structure.md。\n完成訊號：每個 Repository 方法有「別的事務所」拒絕測試；每條身分規則（上面 guard_case 各條）有 Service 測試；提供者核心流程不含 if provider == ...，測試用一個假提供者證明；Alembic 升級可重複執行。\n交給下游：Actor / CurrentUser 依賴、Repository 基底（強制 office 條件）、全部資料表、session 與 token 驗證、稽核寫入函式（case-api、lvr-sync、mcp-endpoint 使用）。",
       "notes": [
         "2026-11-12 使用者決定：分個人版與企業版，同一套資料模型，差別是事務所上的功能開關；開放自行註冊，註冊時建立只有一人的個人版事務所（見 steering product.md、tech.md）。",
-        "2026-12-05 分成 4 段（schema、rules、login、providers），各段為子節點。"
+        "2026-12-05 分成 4 段（schema、rules、login、providers），各段為子節點。",
+        "2026-12-05 Daphne 與 Jason 決定：版本是客戶第一層分類。個人版一人使用、可自由改模型與範本、沒有成員邀請與權限；企業版註冊時自己選，有固定的身分規則、邀請、停用。個人版可直接升級為企業版、資料保留。"
       ],
       "children": [
         {
@@ -137,7 +139,10 @@
           ],
           "updated": "2026-12-05",
           "summary": "本系統帳號（argon2id）、HttpOnly session、自行註冊建立個人版事務所、邀請規則、SMTP、停用時撤銷 session",
-          "detail": "規格：.spec/specs/accounts-domain/（第 1 段已寫，其餘開工時補）。"
+          "detail": "規格：.spec/specs/accounts-domain/（第 1 段已寫，其餘開工時補）。",
+          "notes": [
+            "2026-12-05：註冊流程要讓使用者選個人版或企業版；個人版升級企業版的設定入口也在這段。"
+          ]
         },
         {
           "id": "accounts-domain.providers",
@@ -287,18 +292,20 @@
           "detail": "選項：A 不驗證，簽名的法律責任在使用者；B 註冊時填估價師證書字號，簽名前要先通過人工或資料比對；C 未驗證前不能簽名，其他功能可用。取捨：A 最簡單；C 兼顧試用與簽名責任。",
           "notes": [
             "2026-12-05 暫定（待 Jason 與使用者討論，見 線上服務開發/討論_帳號與資料模型_給Jason與使用者.md）：C：註冊填證書字號，其他功能可用；系統管理員人工核對前不能簽名。",
-            "2026-12-05 定案：Daphne 與 Jason 確認上一條暫定選擇，寫進 steering（product.md 身分規則；註冊防濫用寫進 tech.md）。"
+            "2026-12-05 定案：Daphne 與 Jason 確認上一條暫定選擇，寫進 steering（product.md 身分規則；註冊防濫用寫進 tech.md）。",
+            "2026-12-05 修正：核對對象是「註冊的人」（個人版估價師、企業版第一位估價師）；企業版之後邀請的估價師不另外核對。第 3 段需要記錄成員是否需要核對（例如 members 加一個欄位，或用 license_verified_at 搭配建立方式判斷），在 login 段設計時決定。"
           ]
         },
         {
           "id": "accounts-domain.q-edition-upgrade",
           "title": "個人版怎麼升級成企業版",
-          "status": "open",
+          "status": "decided",
           "updated": "2026-12-05",
           "summary": "個人版事務所只有一人；升級後要能邀請成員、上傳歷史案例",
           "detail": "選項：A 系統管理員手動切換事務所的版本；B 使用者自己在設定中申請，付款後自動切換（要先有計費）；C 個人版的人被邀請加入企業版事務所時，原本的個人版案件怎麼辦也要一起決定（搬過去、保留、或封存）。",
           "notes": [
-            "2026-12-05 使用者尚未決定（還在想個人版與企業版的差別）。不阻擋 accounts-domain：offices 只需 edition 欄位，升級流程之後再做。"
+            "2026-12-05 使用者尚未決定（還在想個人版與企業版的差別）。不阻擋 accounts-domain：offices 只需 edition 欄位，升級流程之後再做。",
+            "2026-12-05 定案：個人版在設定中直接升級成企業版，案件、模型、範本保留（只改 offices.edition）。"
           ]
         },
         {
@@ -426,7 +433,8 @@
           "detail": "舊版 RLS 讓事務所任何成員（含 manager、assistant）可新增、修改、刪除 models 與 office_settings（supabase/001 policies），界面也沒鎖。選項：A 只有 appraiser；B appraiser 與 manager；C 全員可改但每次寫稽核。\n取捨：模型決定報告數字與法定門檻，權限太寬有風險；太窄則助理無法調整本所案例。這是產品規則，需使用者決定後寫進 product.md。",
           "notes": [
             "2026-12-05 暫定（待 Jason 與使用者討論，見 線上服務開發/討論_帳號與資料模型_給Jason與使用者.md）：C 全員可改，每次修改寫稽核；門檻只能比法規嚴（後端強制）、簽名凍結模型兩道保護不變。",
-            "2026-12-05 定案：Daphne 與 Jason 確認上一條暫定選擇，寫進 steering（product.md 身分規則；註冊防濫用寫進 tech.md）。"
+            "2026-12-05 定案：Daphne 與 Jason 確認上一條暫定選擇，寫進 steering（product.md 身分規則；註冊防濫用寫進 tech.md）。",
+            "2026-12-05 補充：企業版身分規則由系統固定、事務所不能自訂；個人版只有一位估價師，規則自然不影響他。"
           ]
         }
       ]
